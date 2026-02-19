@@ -1,0 +1,201 @@
+*<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>تمرين الإنسان وقدره والمصير</title>
+
+<style>
+body{
+    font-family: Arial;
+    background:#111;
+    color:white;
+    text-align:center;
+    direction:rtl;
+    padding:20px;
+}
+
+h2{color:gold;}
+
+.container{
+    max-width:900px;
+    margin:auto;
+}
+
+.sentence{
+    margin:15px 0;
+    font-size:18px;
+}
+
+input{
+    padding:6px;
+    font-size:15px;
+    border-radius:6px;
+    border:2px solid #555;
+    text-align:center;
+    transition:0.3s;
+}
+
+.correct{
+    background:#39ff14;
+    color:black;
+    box-shadow:0 0 15px #39ff14;
+    transform:scale(1.05);
+}
+
+.wrong{
+    background:#ff3131;
+    color:white;
+}
+
+.controls{
+    margin-top:25px;
+}
+
+button{
+    padding:8px 15px;
+    margin:5px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+#score{
+    margin-top:15px;
+    font-size:20px;
+    color:cyan;
+}
+
+#timer{
+    font-size:20px;
+    color:orange;
+    margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>إكمال الجمل – الإنسان وقدره والمصير</h2>
+
+<div class="container" id="exercise"></div>
+
+<div id="timer">الوقت: 20 ثانية</div>
+<div id="score">النتيجة: 0</div>
+
+<div class="controls">
+<button onclick="startGame()">ابدأ</button>
+<button onclick="stopGame()">إيقاف</button>
+</div>
+
+<script>
+
+const sentences = [
+"الإنسان مخلوق مكرم عند الله وقد ميزه بالعقل وحرية ____.",
+"يؤمن المسلم بأن كل ما يحدث هو بقدر الله و____.",
+"المصير الحقيقي للإنسان يكون في ____.",
+"معنى الحياة في الإسلام يقوم على عبادة الله و____ الأرض.",
+"الإنسان سيحاسب يوم ____.",
+"القضاء والقدر لا يمنعان الإنسان من ____.",
+"الكرامة الإنسانية من أهم مقاصد ____.",
+"الحياة الدنيا دار عمل أما الآخرة فهي دار ____.",
+"الإنسان مسؤول عن أفعاله لأنه يملك حرية ____.",
+"الإيمان بالقدر خيره و____ ركن من أركان الإيمان.",
+"يسعى الإنسان في حياته لتحقيق التوازن بين الدنيا و____.",
+"من معاني الاستخلاف في الأرض تحمل ____."
+];
+
+const answers = [
+"الاختيار",
+"قضائه",
+"الآخرة",
+"عمارة",
+"القيامة",
+"المسؤولية",
+"الإسلام",
+"الجزاء",
+"الاختيار",
+"شره",
+"الآخرة",
+"الأمانة"
+];
+
+let score = 0;
+let timeLeft = 20;
+let timerInterval;
+let started = false;
+
+const container = document.getElementById("exercise");
+
+// إنشاء الأسئلة في الصفحة
+sentences.forEach((sentence,index)=>{
+    const div = document.createElement("div");
+    div.className="sentence";
+    div.innerHTML = sentence.replace("____",
+        `<input type="text" data-index="${index}" disabled>`
+    );
+    container.appendChild(div);
+});
+
+function startGame(){
+    if(started) return;
+    started = true;
+    score = 0;
+    timeLeft = 20;
+
+    document.getElementById("score").innerText="النتيجة: 0";
+    document.getElementById("timer").innerText="الوقت: 20 ثانية";
+
+    document.querySelectorAll("input").forEach(input=>{
+        input.disabled=false;
+        input.value="";
+        input.classList.remove("correct","wrong");
+    });
+
+    timerInterval = setInterval(()=>{
+        timeLeft--;
+        document.getElementById("timer").innerText="الوقت: "+timeLeft+" ثانية";
+
+        if(timeLeft <= 0){
+            clearInterval(timerInterval);
+            stopGame();
+            document.getElementById("timer").innerText="انتهى الوقت ⏳";
+        }
+
+    },1000);
+}
+
+function stopGame(){
+    started=false;
+    clearInterval(timerInterval);
+    document.querySelectorAll("input").forEach(input=>{
+        input.disabled=true;
+    });
+}
+
+document.addEventListener("input",function(e){
+    if(e.target.tagName==="INPUT" && started){
+        const index = e.target.dataset.index;
+        const userAnswer = e.target.value.trim();
+        const correctAnswer = answers[index];
+
+        e.target.classList.remove("correct","wrong");
+
+        if(userAnswer==="") return;
+
+        if(userAnswer===correctAnswer){
+            if(!e.target.classList.contains("correct")){
+                score++;
+                document.getElementById("score").innerText="النتيجة: "+score;
+            }
+            e.target.classList.add("correct");
+        }else{
+            e.target.classList.add("wrong");
+        }
+    }
+});
+
+</script>
+
+</body>
+</html>
